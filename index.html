@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Испытания связи на карте 10 × 10 км · UAVcosim</title>
+  <style>
+    :root { color-scheme: light; font-family: Inter, "Segoe UI", Arial, sans-serif; color: #172f32; background: #f5f6f2; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { width: min(100% - 2rem, 69rem); margin: 2rem auto 3rem; }
+    h1 { font-size: clamp(1.7rem, 4vw, 3rem); line-height: 1.12; margin: 0 0 .65rem; }
+    h2 { font-size: 1.3rem; margin: 1.6rem 0 .7rem; }
+    p { line-height: 1.5; margin: .45rem 0; }
+    .info { color: #40595b; font-size: .95rem; }
+    video { display: block; width: 100%; aspect-ratio: 16 / 9; margin: 1.2rem 0 .65rem; background: #102629; }
+    a { color: #075c61; text-underline-offset: .18em; }
+    a:focus-visible, video:focus-visible { outline: 3px solid #995600; outline-offset: 3px; }
+    .downloads { display: flex; flex-wrap: wrap; gap: .6rem 1.3rem; }
+    ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: .25rem .8rem; list-style: none; margin: 0; padding: 0; }
+    .chapter { display: flex; gap: .85rem; align-items: baseline; padding: .65rem .6rem; border-bottom: 1px solid #c5d0cd; text-decoration: none; }
+    .chapter:hover, .chapter[aria-current="true"] { background: #e2eeea; }
+    .chapter[aria-current="true"] { box-shadow: inset 3px 0 #12646a; }
+    time { font-variant-numeric: tabular-nums; font-family: ui-monospace, monospace; font-weight: 650; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1 id="title">Испытания связи на карте 10 × 10 км</h1>
+    <p>Результаты программных испытаний пяти виртуальных бортов и наземного пункта в UAVcosim. В фильме указаны условия каждого опыта и открытые вопросы приёмки.</p>
+    <p class="info">4 мин 48 с · Без озвучки · Русские субтитры в кадре</p>
+    <video id="film" aria-labelledby="title" src="ResearchResults.mp4" controls playsinline preload="metadata"></video>
+    <p id="file-error" role="status" hidden>Не удалось загрузить видео. Файл можно скачать по ссылке ниже.</p>
+    <p class="downloads">
+      <a href="https://github.com/akkarpov/bas_v2/releases/download/research-results-20261202/ResearchResults.mp4">Скачать фильм (MP4)</a>
+      <a href="https://github.com/akkarpov/bas_v2/releases/download/research-results-20261202/ResearchResults.srt">Скачать субтитры (SRT)</a>
+    </p>
+    <nav aria-labelledby="chapters">
+      <h2 id="chapters">Главы фильма</h2>
+      <ol>
+        <li><a class="chapter" href="ResearchResults.mp4#t=0"><time datetime="PT0S">00:00</time><span>Карта и состав эксперимента</span></a></li>
+        <li><a class="chapter" href="ResearchResults.mp4#t=24"><time datetime="PT24S">00:24</time><span>На каких расстояниях прошли испытания?</span></a></li>
+        <li><a class="chapter" href="ResearchResults.mp4#t=48"><time datetime="PT48S">00:48</time><span>Что меняет включение источника помех?</span></a></li>
+        <li><a class="chapter" href="ResearchResults.mp4#t=72"><time datetime="PT72S">01:12</time><span>Общая среда и одновременный доступ</span></a></li>
+        <li><a class="chapter" href="ResearchResults.mp4#t=96"><time datetime="PT96S">01:36</time><span>Положение, роль и подтверждение</span></a></li>
+        <li><a class="chapter" href="ResearchResults.mp4#t=120"><time datetime="PT120S">02:00</time><span>Какие испытания относятся к LoRa?</span></a></li>
+        <li><a class="chapter" href="ResearchResults.mp4#t=144"><time datetime="PT144S">02:24</time><span>Программный HitL и реальное время</span></a></li>
+        <li><a class="chapter" href="ResearchResults.mp4#t=168"><time datetime="PT168S">02:48</time><span>Масштабирование и открытая трасса</span></a></li>
+        <li><a class="chapter" href="ResearchResults.mp4#t=192"><time datetime="PT192S">03:12</time><span>Что известно о шести скоростях?</span></a></li>
+        <li><a class="chapter" href="ResearchResults.mp4#t=216"><time datetime="PT216S">03:36</time><span>Что показывает тепловая карта?</span></a></li>
+        <li><a class="chapter" href="ResearchResults.mp4#t=240"><time datetime="PT240S">04:00</time><span>Что видел наземный наблюдатель?</span></a></li>
+        <li><a class="chapter" href="ResearchResults.mp4#t=264"><time datetime="PT264S">04:24</time><span>Итоги по модему и исходной карте</span></a></li>
+      </ol>
+    </nav>
+  </main>
+  <script>
+    const film = document.getElementById("film");
+    const chapters = [...document.querySelectorAll(".chapter")];
+    const starts = chapters.map(link => Number(link.hash.slice(3)));
+    chapters.forEach((link, index) => { link.href = "#t=" + starts[index]; });
+    let active = -1;
+    let pending = null;
+    function highlight() {
+      let next = 0;
+      while (next + 1 < starts.length && starts[next + 1] <= film.currentTime) next++;
+      if (next === active) return;
+      if (active >= 0) chapters[active].removeAttribute("aria-current");
+      chapters[next].setAttribute("aria-current", "true");
+      active = next;
+    }
+    function seek() {
+      if (pending !== null && film.readyState >= 1) {
+        film.currentTime = Math.min(pending, Number.isFinite(film.duration) ? film.duration : pending);
+        pending = null;
+        highlight();
+      }
+    }
+    function seekFromAddress() {
+      if (!location.hash) {
+        pending = 0;
+      } else {
+        const match = /^#t=(\d+(?:\.\d+)?)$/.exec(location.hash);
+        if (!match || !Number.isFinite(Number(match[1]))) return;
+        pending = Number(match[1]);
+      }
+      seek();
+    }
+    chapters.forEach((link, index) => link.addEventListener("click", event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+      event.preventDefault();
+      if (location.hash !== link.hash) history.pushState(null, "", link.hash);
+      pending = starts[index];
+      seek();
+      film.play().catch(() => { /* The native playback controls remain available. */ });
+    }));
+    film.addEventListener("loadedmetadata", seek);
+    film.addEventListener("timeupdate", highlight);
+    film.addEventListener("error", () => { document.getElementById("file-error").hidden = false; });
+    window.addEventListener("hashchange", seekFromAddress);
+    if (location.hash) seekFromAddress();
+    highlight();
+  </script>
+</body>
+</html>
